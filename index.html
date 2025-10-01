@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WSQCourses Demo</title>
+  <style>
+    :root{
+      --bg:#0b1020;--card:#121a33;--muted:#93a0c3;--text:#e8eeff;--accent:#5b8cff;--accent2:#22c55e;--danger:#ef4444;--warn:#f59e0b
+    }
+    *{box-sizing:border-box}html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,#0b1020,#0e1530);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    a{color:var(--accent);text-decoration:none}
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-logo{width:36px;height:36px;border-radius:10px;background:conic-gradient(from 0deg,#5b8cff,#22c55e,#5b8cff);box-shadow:0 0 18px rgba(91,140,255,.5)}
+    .badge{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid #2a355e;border-radius:999px;background:#0c1429;color:#b7c4e6;font-size:12px}
+    .nav{display:flex;gap:10px;flex-wrap:wrap}
+    .nav button{background:#0f1933;color:#cfe0ff;border:1px solid #273463;padding:8px 12px;border-radius:10px;cursor:pointer}
+    .nav button.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(91,140,255,.25)}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{background:var(--card);border:1px solid #24325e;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card.headline{padding:20px 20px}
+    .card.pad{padding:18px}
+    .muted{color:var(--muted)}
+    .pill{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid #2a355e;background:#0c1429;color:#b7c4e6}
+    .input, select, textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #2a355e;background:#0c1429;color:#e7efff}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{appearance:none;border:none;border-radius:12px;padding:10px 14px;color:white;background:var(--accent);cursor:pointer}
+    .btn.secondary{background:#25325b;border:1px solid #32437c;color:#d8e4ff}
+    .btn.success{background:var(--accent2)}
+    .btn.danger{background:var(--danger)}
+    .btn.warn{background:var(--warn);color:#0f0f0f}
+    .hidden{display:none!important}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #2a355e;text-align:left}
+    .tag{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #384a86;color:#cfe0ff;background:#13224b}
+    .kpi{display:flex;flex-direction:column;padding:10px;border-radius:12px;background:#0f1730;border:1px solid #24325e}
+    .kpi .n{font-size:22px;font-weight:700}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:9999}
+    .toast .t{margin-top:10px;padding:10px 12px;border-radius:10px;background:#0f1730;border:1px solid #24325e}
+    footer{margin-top:26px;color:#8795bf;font-size:12px}
+    .cols-2{grid-column:span 8}
+    .cols-1{grid-column:span 4}
+    @media(max-width:900px){.cols-2{grid-column:span 12}.cols-1{grid-column:span 12}.nav{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div>
+          <div style="font-weight:700;font-size:18px">WSQCourses</div>
+          <div class="muted" style="font-size:12px">Marketplace & Learning Hub (Demo)</div>
+        </div>
+      </div>
+      <div class="row">
+        <span id="activeUserChip" class="badge hidden"></span>
+        <button id="btnLogout" class="btn secondary hidden">Logout</button>
+      </div>
+    </header>
+
+    <!-- LOGIN PANEL -->
+    <section id="view-login" class="card headline" style="margin-top:16px">
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <h2 style="margin:0">Login</h2>
+        <span class="pill">Multiple roles: Learner, Corporate HR, Provider, Admin</span>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <div class="cols-2">
+          <div class="card pad">
+            <div class="row">
+              <div style="flex:1">
+                <label>Role</label>
+                <select id="loginRole" class="input">
+                  <option>Learner</option>
+                  <option>Corporate HR</option>
+                  <option>Provider</option>
+                  <option>Admin</option>
+                </select>
+              </div>
+              <div style="flex:1">
+                <label>Email</label>
+                <input id="loginEmail" class="input" placeholder="name@example.com" />
+              </div>
+              <div style="flex:1">
+                <label>Password</label>
+                <input id="loginPass" type="password" class="input" placeholder="••••••••" />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button id="btnLogin" class="btn">Sign in</button>
+              <button id="btnUseDemo" class="btn secondary">Use demo users</button>
+            </div>
+            <p class="muted" style="margin-top:8px">Tip: Click “Use demo users” to auto-fill role-specific demo accounts.</p>
+          </div>
+        </div>
+        <div class="cols-1">
+          <div class="card pad">
+            <h3 style="margin-top:0">Create account</h3>
+            <div class="row">
+              <select id="regRole" class="input" style="max-width:200px">
+                <option>Learner</option>
+                <option>Corporate HR</option>
+                <option>Provider</option>
+              </select>
+              <input id="regName" class="input" placeholder="Full name / Company" />
+            </div>
+            <div class="row" style="margin-top:8px">
+              <input id="regEmail" class="input" placeholder="email" />
+              <input id="regPass" type="password" class="input" placeholder="password" />
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button id="btnRegister" class="btn success">Create</button>
+              <button id="btnWipe" class="btn danger">Reset demo data</button>
+            </div>
+            <p class="muted" style="margin-top:8px">Accounts & data are stored locally (your browser) for demo purposes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION BAR (post-login) -->
+    <section id="view-nav" class="card headline hidden" style="margin-top:16px">
+      <div class="nav" id="navTabs"></div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <section id="view-content" style="margin-top:16px" class="hidden"></section>
+
+    <footer>
+      Built for demo purposes. Not production-ready. © WSQCourses Demo.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**********************
+     * Simple State & Seed
+     **********************/
+    const LS = {
+      users: 'wsq_users_v1',
+      auth: 'wsq_auth_v1',
+      data: 'wsq_data_v1'
+    };
+
+    const seed = () => ({
+      courses: [
+        {id:'c1', title:'Workplace Safety & Health (WSQ)', providerId:'p1', mode:'Classroom', duration:'2 days', location:'Jurong', price:250, schedule:["2025-10-10","2025-11-02"], industry:'Safety', featured:true},
+        {id:'c2', title:'Digital Marketing Fundamentals (WSQ)', providerId:'p2', mode:'Online', duration:'8 hrs', location:'Remote', price:180, schedule:["2025-10-15"], industry:'Marketing'},
+        {id:'c3', title:'Food Hygiene Course (WSQ)', providerId:'p3', mode:'Classroom', duration:'1 day', location:'Tampines', price:120, schedule:["2025-10-05","2025-10-28"], industry:'F&B'},
+        {id:'c4', title:'Logistics & Warehousing Essentials (WSQ)', providerId:'p1', mode:'Blended', duration:'3 days', location:'Woodlands', price:390, schedule:["2025-10-20"], industry:'Logistics'}
+      ],
+      providers: [
+        {id:'p1', name:'SafeWorks Institute', verified:true, plan:'Sponsored'},
+        {id:'p2', name:'GrowthLab Academy', verified:true, plan:'Featured'},
+        {id:'p3', name:'CleanServe Training', verified:false, plan:'Free'}
+      ],
+      reviews: [],
+      hrStaff: [],
+      assignments: [],
+      analytics: {clicks:{}, enrolls:{}},
+      ads: []
+    });
+
+    function getData(){
+      const s = localStorage.getItem(LS.data);
+      if(!s){ localStorage.setItem(LS.data, JSON.stringify(seed())); return getData(); }
+      return JSON.parse(s);
+    }
+    function setData(d){ localStorage.setItem(LS.data, JSON.stringify(d)); }
+
+    function getUsers(){
+      const s = localStorage.getItem(LS.users);
+      if(!s){
+        const demo=[
+          {id:'u1', role:'Learner', name:'Alex Tan', email:'learner@demo.sg', pass:'demo'},
+          {id:'u2', role:'Corporate HR', name:'Sunrise Pte Ltd', email:'hr@demo.sg', pass:'demo'},
+          {id:'u3', role:'Provider', name:'SafeWorks Institute', email:'provider@demo.sg', pass:'demo', providerId:'p1'},
+          {id:'u4', role:'Admin', name:'WSQ Admin', email:'admin@demo.sg', pass:'demo'}
+        ];
+        localStorage.setItem(LS.users, JSON.stringify(demo));
+        return demo;
+      }
+      return JSON.parse(s);
+    }
+    function setUsers(u){ localStorage.setItem(LS.users, JSON.stringify(u)); }
+
+    function getAuth(){ const s=localStorage.getItem(LS.auth); return s?JSON.parse(s):null; }
+    function setAuth(a){ localStorage.setItem(LS.auth, JSON.stringify(a)); }
+    function clearAuth(){ localStorage.removeItem(LS.auth); }
+
+    const toastEl=document.getElementById('toast');
+    function toast(msg){
+      const d=document.createElement('div');d.className='t';d.textContent=msg;toastEl.appendChild(d);
+      setTimeout(()=>{d.remove();},3000);
+    }
+
+    /**********************
+     * Auth & Routing
+     **********************/
+    const views = {
+      login: document.getElementById('view-login'),
+      nav: document.getElementById('view-nav'),
+      content: document.getElementById('view-content'),
+      btnLogout: document.getElementById('btnLogout'),
+      chip: document.getElementById('activeUserChip'),
+      navTabs: document.getElementById('navTabs')
+    };
+
+    function showLogin(){
+      views.login.classList.remove('hidden');
+      views.nav.classList.add('hidden');
+      views.content.classList.add('hidden');
+      views.btnLogout.classList.add('hidden');
+      views.chip.classList.add('hidden');
+    }
+
+    function postLogin(){
+      const a=getAuth(); if(!a){ showLogin(); return; }
+      views.login.classList.add('hidden');
+      views.nav.classList.remove('hidden');
+      views.content.classList.remove('hidden');
+      views.btnLogout.classList.remove('hidden');
+      views.chip.classList.remove('hidden');
+      views.chip.textContent = a.role+': '+a.name;
+      buildNavForRole(a.role);
+      routeTo(a.role==='Learner'?'search': (a.role==='Corporate HR'?'hr-dashboard': (a.role==='Provider'?'provider-portal':'admin')));
+    }
+
+    function buildNavForRole(role){
+      const tabs = {
+        Learner:[['search','Search'],['compare','Compare (0)'],['dashboard','My Dashboard']],
+        'Corporate HR':[['hr-dashboard','HR Dashboard']],
+        Provider:[['provider-portal','Provider Portal']],
+        Admin:[['admin','Admin Panel']]
+      }[role];
+      views.navTabs.innerHTML='';
+      tabs.forEach(([id,label])=>{
+        const b=document.createElement('button'); b.textContent=label; b.onclick=()=>routeTo(id);
+        b.id='tab-'+id; views.navTabs.appendChild(b);
+      })
+    }
+
+    function activateTab(id){
+      [...views.navTabs.querySelectorAll('button')].forEach(b=>b.classList.remove('active'));
+      const el=document.getElementById('tab-'+id); if(el) el.classList.add('active');
+    }
+
+    function routeTo(id){
+      location.hash = '#/'+id;
+    }
+    window.addEventListener('hashchange', render);
+
+    /**********************
+     * UI Builders
+     **********************/
+    const el = (tag,attrs={},children=[])=>{
+      const d=document.createElement(tag);
+      Object.entries(attrs).forEach(([k,v])=>{
+        if(k==='class') d.className=v; else if(k==='html') d.innerHTML=v; else d.setAttribute(k,v);
+      });
+      children.forEach(c=> d.appendChild(typeof c==='string'?document.createTextNode(c):c));
+      return d;
+    };
+
+    function render(){
+      const a=getAuth(); if(!a){ showLogin(); return; }
+      const route=(location.hash||'#/search').replace('#/','');
+      activateTab(route);
+      const d=getData();
+      const c=views.content; c.innerHTML='';
+      if(route==='search') c.appendChild(buildSearch(d));
+      else if(route==='compare') c.appendChild(buildCompare(d));
+      else if(route==='dashboard') c.appendChild(buildLearnerDashboard(d,a));
+      else if(route==='hr-dashboard') c.appendChild(buildHR(d,a));
+      else if(route==='provider-portal') c.appendChild(buildProvider(d,a));
+      else if(route==='admin') c.appendChild(buildAdmin(d,a));
+    }
+
+    /**********************
+     * Search & Listing
+     **********************/
+    const compareSet = new Set();
+
+    function buildSearch(d){
+      const wrap=el('div', {class:'grid'});
+      // Filters
+      const filters=el('div',{class:'card pad cols-1'});
+      filters.append(
+        el('h3',{html:'Filters'}),
+        el('label',{html:'Course name'}), el('input',{class:'input', id:'f-title', placeholder:'e.g., Food Hygiene'}),
+        el('label',{html:'Provider'}), el('input',{class:'input', id:'f-provider'}),
+        el('div',{class:'row', style:'margin-top:6px'},[
+          el('div',{style:'flex:1'},[el('label',{html:'Mode'}), el('select',{class:'input', id:'f-mode'},[
+            el('option',{html:'Any'}), el('option',{html:'Classroom'}), el('option',{html:'Online'}), el('option',{html:'Blended'})
+          ])]),
+          el('div',{style:'flex:1'},[el('label',{html:'Location'}), el('input',{class:'input', id:'f-loc'})])
+        ]),
+        el('div',{class:'row', style:'margin-top:6px'},[
+          el('div',{style:'flex:1'},[el('label',{html:'Industry'}), el('input',{class:'input', id:'f-ind'})]),
+          el('div',{style:'flex:1'},[el('label',{html:'Max price (SGD)'}), el('input',{class:'input', id:'f-price', type:'number'})])
+        ]),
+        el('div',{class:'row', style:'margin-top:10px'},[
+          el('button',{class:'btn', id:'f-apply'},['Apply']),
+          el('button',{class:'btn secondary', id:'f-clear'},['Clear'])
+        ])
+      );
+
+      // Results
+      const results=el('div',{class:'card pad cols-2'});
+      const list=el('div');
+      const header=el('div',{class:'row', style:'justify-content:space-between;align-items:center;margin-bottom:6px'},[
+        el('h3',{html:'Results'}),
+        el('div',{},[
+          el('button',{class:'btn secondary', onclick:()=>routeTo('compare')},[`Go to Compare (${compareSet.size})`])
+        ])
+      ]);
+
+      function apply(){
+        const qTitle=document.getElementById('f-title').value.toLowerCase();
+        const qProv=document.getElementById('f-provider').value.toLowerCase();
+        const qMode=document.getElementById('f-mode').value;
+        const qLoc=document.getElementById('f-loc').value.toLowerCase();
+        const qInd=document.getElementById('f-ind').value.toLowerCase();
+        const qPrice=parseFloat(document.getElementById('f-price').value||'0');
+        list.innerHTML='';
+        let arr=[...d.courses];
+        // Featured placement ordering: Sponsored > Featured > Free
+        const planRank = pid => ({Sponsored:0, Featured:1, Free:2})[(d.providers.find(p=>p.id===pid)?.plan)||'Free'];
+        arr.sort((a,b)=> planRank(a.providerId)-planRank(b.providerId));
+        arr.filter(c=>
+          (!qTitle || c.title.toLowerCase().includes(qTitle)) &&
+          (!qProv || (d.providers.find(p=>p.id===c.providerId)?.name.toLowerCase().includes(qProv))) &&
+          (qMode==='Any' || c.mode===qMode) &&
+          (!qLoc || c.location.toLowerCase().includes(qLoc)) &&
+          (!qInd || c.industry.toLowerCase().includes(qInd)) &&
+          (!qPrice || c.price<=qPrice)
+        ).forEach(c=> list.appendChild(courseCard(d,c)));
+      }
+
+      results.append(header,list);
+      wrap.append(filters,results);
+      document.getElementById('f-apply').onclick=apply;
+      document.getElementById('f-clear').onclick=()=>{["f-title","f-provider","f-mode","f-loc","f-ind","f-price"].forEach(id=>{const e=document.getElementById(id); if(e.tagName==='SELECT') e.selectedIndex=0; else e.value='';}); apply();};
+      apply();
+      return wrap;
+    }
+
+    function courseCard(d,c){
+      const prov=d.providers.find(p=>p.id===c.providerId);
+      const wrap=el('div',{class:'card pad', style:'margin-bottom:10px'});
+      const top=el('div',{class:'row', style:'justify-content:space-between;align-items:center'},[
+        el('div',{},[
+          el('div',{html:`<b>${c.title}</b>`}),
+          el('div',{class:'muted', html:`${prov?.name||'Unknown'} · ${c.mode} · ${c.location} · ${c.duration}`})
+        ]),
+        el('div',{class:'row'},[
+          c.featured?el('span',{class:'tag'},['Featured']):null,
+          prov?.plan?el('span',{class:'tag'},[prov.plan]):null
+        ].filter(Boolean))
+      ]);
+      const mid=el('div',{class:'row', style:'margin-top:6px;align-items:center;justify-content:space-between'},[
+        el('div',{class:'muted'},[`Schedule: ${c.schedule.join(', ')}`]),
+        el('div',{class:'row', style:'align-items:center;gap:8px'},[
+          el('div',{class:'kpi'},[el('div',{class:'n'},[`$${c.price}`]), el('div',{class:'muted'},['price'])]),
+          el('button',{class:'btn secondary', onclick:()=>toggleCompare(c.id)},['Compare']) ,
+          el('button',{class:'btn', onclick:()=>simulateEnroll(c.id)},['Enroll Now'])
+        ])
+      ]);
+      const reviewsWrap=el('div',{class:'muted', style:'margin-top:6px'},[`Reviews: `, ...getData().reviews.filter(r=>r.courseId===c.id).slice(0,3).map(r=>`⭐${r.stars} ${r.text}`)]);
+      wrap.append(top,mid,reviewsWrap);
+      return wrap;
+    }
+
+    function toggleCompare(id){
+      if(compareSet.has(id)) compareSet.delete(id); else {
+        if(compareSet.size>=3){ toast('You can compare up to 3 courses.'); return; }
+        compareSet.add(id);
+      }
+      const b=document.getElementById('tab-compare'); if(b) b.textContent=`Compare (${compareSet.size})`;
+    }
+
+    function buildCompare(d){
+      const wrap=el('div',{class:'card pad'});
+      wrap.append(el('h3',{html:'Compare Courses'}));
+      const ids=[...compareSet]; if(ids.length===0){ wrap.append(el('p',{class:'muted',html:'No courses selected yet. Add some from Search.'})); return wrap; }
+      const rows=['Title','Provider','Mode','Duration','Location','Price','Next schedule'];
+      const table=el('table');
+      const thead=el('thead');
+      const trh=el('tr'); trh.appendChild(el('th',{html:'Feature'})); ids.forEach(id=>trh.appendChild(el('th',{html:d.courses.find(c=>c.id===id)?.title||id}))); thead.appendChild(trh);
+      const tbody=el('tbody');
+      rows.forEach(r=>{
+        const tr=el('tr'); tr.appendChild(el('td',{html:r}));
+        ids.forEach(id=>{
+          const c=d.courses.find(x=>x.id===id); const p=d.providers.find(pp=>pp.id===c.providerId);
+          const v={
+            'Title':c.title,
+            'Provider':p?.name||'-',
+            'Mode':c.mode,
+            'Duration':c.duration,
+            'Location':c.location,
+            'Price':'$'+c.price,
+            'Next schedule':c.schedule[0]||'-'
+          }[r];
+          tr.appendChild(el('td',{html:v}));
+        });
+        tbody.appendChild(tr);
+      });
+      table.append(thead,tbody); wrap.append(table);
+      return wrap;
+    }
+
+    function simulateEnroll(courseId){
+      const d=getData(); const a=getAuth();
+      d.analytics.clicks[courseId]=(d.analytics.clicks[courseId]||0)+1; setData(d);
+      // Simulate redirect to provider then back
+      setTimeout(()=>{
+        d.analytics.enrolls[courseId]=(d.analytics.enrolls[courseId]||0)+1;
+        // Add to learner dashboard
+        a.enrollments=a.enrollments||[]; a.enrollments.push({courseId, date:new Date().toISOString().slice(0,10)}); setAuth(a);
+        toast('Enrollment recorded in your dashboard.');
+        render();
+      },600);
+    }
+
+    /**********************
+     * Learner Dashboard
+     **********************/
+    function buildLearnerDashboard(d,a){
+      const wrap=el('div',{class:'grid'});
+      const left=el('div',{class:'card pad cols-2'});
+      left.append(el('h3',{html:'My Enrollments'}));
+      const table=el('table');
+      const tbody=el('tbody');
+      (a.enrollments||[]).forEach(e=>{
+        const c=d.courses.find(x=>x.id===e.courseId);
+        const tr=el('tr'); tr.appendChild(el('td',{html:c?.title||e.courseId})); tr.appendChild(el('td',{html:e.date}));
+        const leave=el('button',{class:'btn secondary', onclick:()=>openReviewForm(c?.id)},['Leave review']);
+        const td=el('td'); td.appendChild(leave); tr.appendChild(td);
+        tbody.appendChild(tr);
+      });
+      table.append(el('thead',{},[el('tr',{},[el('th',{html:'Course'}),el('th',{html:'Enrolled on'}),el('th',{html:' '} )])]),tbody);
+      left.append(table);
+
+      const right=el('div',{class:'card pad cols-1'});
+      right.append(el('h3',{html:'Recommendations'}), el('p',{class:'muted', html:'(Simple demo) Based on your enrollments & popular courses.'}));
+      const rec = recommend(d,a);
+      rec.forEach(c=> right.append(courseCard(d,c)));
+
+      wrap.append(left,right);
+      return wrap;
+    }
+
+    function openReviewForm(courseId){
+      const d=getData();
+      const c=d.courses.find(x=>x.id===courseId);
+      const text=prompt(`Review for ${c.title} (optional text)`);
+      if(text===null) return;
+      const stars = parseInt(prompt('Stars 1-5', '5'))||5;
+      d.reviews.push({courseId, text, stars}); setData(d); toast('Thanks for your review!'); render();
+    }
+
+    function recommend(d,a){
+      // very simple: pick courses not enrolled sorted by featured plan rank
+      const planRank = pid => ({Sponsored:0, Featured:1, Free:2})[(d.providers.find(p=>p.id===pid)?.plan)||'Free'];
+      const my = new Set((a.enrollments||[]).map(e=>e.courseId));
+      return d.courses.filter(c=>!my.has(c.id)).sort((x,y)=>planRank(x.providerId)-planRank(y.providerId)).slice(0,2);
+    }
+
+    /**********************
+     * Corporate HR
+     **********************/
+    function buildHR(d,a){
+      const wrap=el('div',{class:'grid'});
+      const staffCard=el('div',{class:'card pad cols-1'});
+      staffCard.append(el('h3',{html:'Staff'}));
+      const row=el('div',{class:'row'},[
+        el('input',{class:'input', id:'hr-name', placeholder:'Employee name'}),
+        el('input',{class:'input', id:'hr-email', placeholder:'Email'}),
+        el('button',{class:'btn', onclick:()=>addStaff()},['Add'])
+      ]);
+      staffCard.append(row);
+      const staffList=el('div',{id:'hr-staff'}); staffCard.append(staffList);
+
+      function addStaff(){
+        const name=document.getElementById('hr-name').value.trim();
+        const email=document.getElementById('hr-email').value.trim();
+        if(!name||!email) return toast('Enter name & email.');
+        d.hrStaff.push({id:'s'+(1+d.hrStaff.length), name, email}); setData(d); toast('Staff added'); render();
+      }
+
+      const assignCard=el('div',{class:'card pad cols-2'});
+      assignCard.append(el('h3',{html:'Assign Courses'}));
+      const list=el('div');
+      d.courses.forEach(c=>{
+        const div=el('div',{class:'row', style:'justify-content:space-between;align-items:center;margin-bottom:8px'},[
+          el('div',{},[el('b',{html:c.title}), el('div',{class:'muted',html:`$${c.price} · ${c.mode} · ${c.location}`})]),
+          el('div',{},[
+            el('select',{id:'sel-'+c.id, class:'input', style:'max-width:220px'},[
+              ...d.hrStaff.map(s=> el('option',{value:s.id, html:s.name+` (${s.email})`}))
+            ]),
+            el('button',{class:'btn', style:'margin-left:8px', onclick:()=>assign(c.id)},['Assign'])
+          ])
+        ]);
+        list.append(div);
+      });
+      assignCard.append(list);
+
+      function assign(courseId){
+        const sid=(document.getElementById('sel-'+courseId)||{}).value; if(!sid) return toast('Add staff first');
+        d.assignments.push({id:'a'+(1+d.assignments.length), courseId, staffId:sid, status:'Assigned'}); setData(d); toast('Assigned'); render();
+      }
+
+      const prog=el('div',{class:'card pad cols-2'});
+      prog.append(el('h3',{html:'Progress & Export'}));
+      const t=el('table'); const tb=el('tbody');
+      d.assignments.forEach(a1=>{
+        const s=d.hrStaff.find(s=>s.id===a1.staffId); const c=d.courses.find(c=>c.id===a1.courseId);
+        const tr=el('tr'); tr.append(el('td',{html:s?.name||'-'}), el('td',{html:c?.title||'-'}), el('td',{html:a1.status}), el('td',{},[el('button',{class:'btn secondary', onclick:()=>{a1.status=a1.status==='Assigned'?'Completed':'Assigned'; setData(d); render();}},['Toggle'])]));
+        tb.appendChild(tr);
+      });
+      t.append(el('thead',{},[el('tr',{},[el('th',{html:'Staff'}),el('th',{html:'Course'}),el('th',{html:'Status'}),el('th',{html:' '})])]),tb);
+      prog.append(t, el('div',{class:'row', style:'margin-top:8px'},[
+        el('button',{class:'btn secondary', onclick:()=>exportCSV()},['Export CSV'])
+      ]));
+
+      wrap.append(staffCard, assignCard, prog);
+      return wrap;
+
+      function exportCSV(){
+        const rows=[["Staff","Email","Course","Status"]];
+        d.assignments.forEach(a1=>{
+          const s=d.hrStaff.find(s=>s.id===a1.staffId); const c=d.courses.find(c=>c.id===a1.courseId);
+          rows.push([s?.name||'', s?.email||'', c?.title||'', a1.status]);
+        });
+        const csv = rows.map(r=> r.map(x=>`"${(x||'').toString().replaceAll('"','""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], {type:'text/csv'});
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a'); a.href=url; a.download='assignments.csv'; a.click(); URL.revokeObjectURL(url);
+      }
+    }
+
+    /**********************
+     * Provider Portal
+     **********************/
+    function buildProvider(d,a){
+      const user=getUsers().find(u=>u.id===a.id);
+      const providerId = user?.providerId || d.providers[0].id; // basic mapping
+      const wrap=el('div',{class:'grid'});
+
+      const kpis=el('div',{class:'card pad cols-2'});
+      const myCourses=d.courses.filter(c=>c.providerId===providerId);
+      const views = myCourses.reduce((acc,c)=> acc+(getData().analytics.clicks[c.id]||0),0);
+      const enrolls = myCourses.reduce((acc,c)=> acc+(getData().analytics.enrolls[c.id]||0),0);
+      kpis.append(el('h3',{html:'Provider Analytics'}));
+      const row=el('div',{class:'row'},[
+        el('div',{class:'kpi'},[el('div',{class:'n'},[myCourses.length.toString()]), el('div',{class:'muted'},['courses'])]),
+        el('div',{class:'kpi'},[el('div',{class:'n'},[views.toString()]), el('div',{class:'muted'},['clicks'])]),
+        el('div',{class:'kpi'},[el('div',{class:'n'},[enrolls.toString()]), el('div',{class:'muted'},['enrolls'])])
+      ]);
+
+      const manage=el('div',{class:'card pad cols-2'});
+      manage.append(el('h3',{html:'Manage Courses'}));
+      const form=el('div',{class:'row'},[
+        el('input',{id:'pc-title',class:'input',placeholder:'Course title',style:'flex:2'}),
+        el('select',{id:'pc-mode',class:'input',style:'flex:1'},[el('option',{html:'Classroom'}),el('option',{html:'Online'}),el('option',{html:'Blended'})]),
+        el('input',{id:'pc-price',class:'input',placeholder:'Price',type:'number',style:'flex:1'}),
+        el('input',{id:'pc-loc',class:'input',placeholder:'Location',style:'flex:1'}),
+        el('button',{class:'btn',onclick:()=>addCourse()},['Add'])
+      ]);
+      manage.append(form);
+
+      const list=el('div');
+      myCourses.forEach(c=>{
+        const card=el('div',{class:'card pad',style:'margin-top:8px'},[
+          el('div',{class:'row',style:'justify-content:space-between'},[
+            el('div',{},[el('b',{html:c.title}), el('div',{class:'muted',html:`${c.mode} · $${c.price} · ${c.location}`})]),
+            el('div',{},[
+              el('button',{class:'btn secondary',onclick:()=>editCourse(c.id)},['Edit']),
+              el('button',{class:'btn danger',style:'margin-left:8px',onclick:()=>deleteCourse(c.id)},['Delete'])
+            ])
+          ]),
+          el('div',{class:'row',style:'margin-top:6px'},[
+            el('input',{id:'sch-'+c.id,class:'input',placeholder:'Add date YYYY-MM-DD',style:'max-width:180px'}),
+            el('button',{class:'btn secondary',onclick:()=>addSchedule(c.id)},['Add date'])
+          ]),
+          el('div',{class:'muted',html:'Schedule: '+c.schedule.join(', ')})
+        ]);
+        list.append(card);
+      });
+      manage.append(list);
+
+      const promo=el('div',{class:'card pad cols-1'});
+      promo.append(el('h3',{html:'Visibility / Plan'}));
+      const prov=d.providers.find(p=>p.id===providerId);
+      const select=el('select',{id:'plan',class:'input',style:'max-width:220px'},[
+        el('option',{html:'Free'}), el('option',{html:'Featured'}), el('option',{html:'Sponsored'})
+      ]);
+      select.value=prov.plan;
+      promo.append(el('div',{class:'row'},[
+        select,
+        el('button',{class:'btn',style:'margin-left:8px',onclick:()=>{prov.plan=select.value; setData(d); toast('Plan updated');}},['Save'])
+      ]));
+
+      wrap.append(kpis,manage,promo);
+      return wrap;
+
+      function addCourse(){
+        const t=document.getElementById('pc-title').value.trim();
+        const m=document.getElementById('pc-mode').value; const p=parseFloat(document.getElementById('pc-price').value||'0'); const l=document.getElementById('pc-loc').value.trim();
+        if(!t){toast('Enter title');return}
+        d.courses.push({id:'c'+(1+d.courses.length), title:t, providerId, mode:m, price:p, location:l, duration:'1 day', schedule:[], industry:'General'});
+        setData(d); toast('Course added'); render();
+      }
+      function deleteCourse(id){ d.courses=d.courses.filter(c=>c.id!==id); setData(d); toast('Deleted'); render(); }
+      function editCourse(id){ const c=d.courses.find(x=>x.id===id); const t=prompt('New title', c.title); if(t===null)return; c.title=t; setData(d); toast('Updated'); render(); }
+      function addSchedule(id){ const v=document.getElementById('sch-'+id).value.trim(); if(!v)return; const c=d.courses.find(x=>x.id===id); c.schedule.push(v); setData(d); toast('Date added'); render(); }
+    }
+
+    /**********************
+     * Admin Panel
+     **********************/
+    function buildAdmin(d,a){
+      const wrap=el('div',{class:'grid'});
+      const moderation=el('div',{class:'card pad cols-2'});
+      moderation.append(el('h3',{html:'Moderation & Approvals'}));
+      const provTable=el('table'); const tb=el('tbody');
+      d.providers.forEach(p=>{
+        const tr=el('tr');
+        tr.append(el('td',{html:p.name}), el('td',{html:p.verified?'<span class="tag">Verified</span>':'<span class="tag">Pending</span>'}), el('td',{},[el('button',{class:'btn',onclick:()=>{p.verified=!p.verified; setData(d); render();}},[p.verified?'Unverify':'Verify'])]));
+        tb.appendChild(tr);
+      });
+      provTable.append(el('thead',{},[el('tr',{},[el('th',{html:'Provider'}),el('th',{html:'Status'}),el('th',{html:' '})])]),tb);
+      moderation.append(provTable);
+
+      const ads=el('div',{class:'card pad cols-1'});
+      ads.append(el('h3',{html:'Promoted placements & Ads'}));
+      const row=el('div',{class:'row'},[
+        el('input',{id:'ad-text',class:'input',placeholder:'Sponsored text (appears on search)'}) ,
+        el('button',{class:'btn',onclick:()=>{const t=document.getElementById('ad-text').value.trim(); if(!t)return; d.ads.push({id:'ad'+(1+d.ads.length), text:t}); setData(d); render();}},['Create'])
+      ]);
+      const list=el('div',{style:'margin-top:8px'});
+      d.ads.forEach(ad=> list.append(el('div',{class:'row',style:'justify-content:space-between;margin-bottom:6px'},[
+        el('span',{class:'muted',html:ad.text}),
+        el('button',{class:'btn danger',onclick:()=>{d.ads=d.ads.filter(x=>x.id!==ad.id); setData(d); render();}},['Remove'])
+      ])));
+      ads.append(row,list);
+
+      const analytics=el('div',{class:'card pad cols-2'});
+      analytics.append(el('h3',{html:'Platform Analytics (simple)'}));
+      const t=el('table'); const tb2=el('tbody');
+      d.courses.forEach(c=>{
+        const tr=el('tr'); tr.append(el('td',{html:c.title}), el('td',{html:(d.analytics.clicks[c.id]||0).toString()}), el('td',{html:(d.analytics.enrolls[c.id]||0).toString()})); tb2.appendChild(tr);
+      });
+      t.append(el('thead',{},[el('tr',{},[el('th',{html:'Course'}),el('th',{html:'Clicks'}),el('th',{html:'Enrolls'})])]),tb2);
+      analytics.append(t);
+
+      wrap.append(moderation, ads, analytics);
+      return wrap;
+    }
+
+    /**********************
+     * Events & Auth wiring
+     **********************/
+    document.getElementById('btnLogin').onclick=()=>{
+      const role=document.getElementById('loginRole').value;
+      const email=document.getElementById('loginEmail').value.trim();
+      const pass=document.getElementById('loginPass').value;
+      const u=getUsers().find(u=>u.role===role && u.email===email && u.pass===pass);
+      if(!u) return toast('Invalid credentials');
+      setAuth({id:u.id, role:u.role, name:u.name});
+      postLogin();
+    };
+    document.getElementById('btnUseDemo').onclick=()=>{
+      const role=document.getElementById('loginRole').value;
+      const map={
+        'Learner':['learner@demo.sg','demo'],
+        'Corporate HR':['hr@demo.sg','demo'],
+        'Provider':['provider@demo.sg','demo'],
+        'Admin':['admin@demo.sg','demo']
+      }[role];
+      document.getElementById('loginEmail').value=map[0];
+      document.getElementById('loginPass').value=map[1];
+      toast('Demo credentials filled');
+    }
+
+    document.getElementById('btnRegister').onclick=()=>{
+      const role=document.getElementById('regRole').value; const name=document.getElementById('regName').value.trim();
+      const email=document.getElementById('regEmail').value.trim(); const pass=document.getElementById('regPass').value;
+      if(!name||!email||!pass) return toast('Fill all fields');
+      const users=getUsers(); if(users.some(u=>u.email===email)) return toast('Email exists');
+      const u={id:'u'+(1+users.length), role, name, email, pass};
+      if(role==='Provider'){ const d=getData(); const p={id:'p'+(1+d.providers.length), name, verified:false, plan:'Free'}; d.providers.push(p); setData(d); u.providerId=p.id; }
+      users.push(u); setUsers(users); toast('Account created');
+    };
+
+    document.getElementById('btnWipe').onclick=()=>{ localStorage.removeItem(LS.users); localStorage.removeItem(LS.data); localStorage.removeItem(LS.auth); location.reload(); };
+
+    views.btnLogout.onclick=()=>{ clearAuth(); showLogin(); };
+
+    // Bootstrap
+    getUsers(); getData();
+    const a=getAuth(); if(a) postLogin(); else showLogin();
+  </script>
+</body>
+</html>
